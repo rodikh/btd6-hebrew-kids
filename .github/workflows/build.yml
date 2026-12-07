@@ -1,0 +1,45 @@
+name: Build
+
+on:
+  push:
+    branches: ['*']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      BLOONSTD6: ${{ github.workspace }}/BloonsTD6
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download MelonLoader
+        run: |
+          mkdir -p "$BLOONSTD6"
+          gh release download --repo LavaGang/MelonLoader --pattern MelonLoader.x64.zip --dir /tmp/ml
+          unzip -q /tmp/ml/MelonLoader.x64.zip -d "$BLOONSTD6"
+
+      - name: Download BTD6 reference assemblies
+        run: git clone --depth 1 https://github.com/doombubbles/btd6-ci-dependencies.git "$BLOONSTD6/MelonLoader/Il2CppAssemblies"
+
+      - name: Download BTD Mod Helper
+        run: |
+          mkdir -p "$BLOONSTD6/Mods"
+          gh release download --repo gurrenm3/BTD-Mod-Helper --pattern Btd6ModHelper.dll --dir "$BLOONSTD6/Mods"
+
+      - name: Download btd6.targets
+        run: curl -sfL -o btd6.targets "https://raw.githubusercontent.com/gurrenm3/BTD-Mod-Helper/master/BloonsTD6%20Mod%20Helper/btd6.targets"
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build
+        run: dotnet build mod/HebrewKids.csproj -c Release -p:BloonsTD6="$BLOONSTD6"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HebrewKids.dll
+          path: mod/bin/Release/HebrewKids.dll

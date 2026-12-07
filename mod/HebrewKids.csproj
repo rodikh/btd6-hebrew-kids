@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!--
+      BTD6 Hebrew (with nikud) for young readers.
+      Build: place this folder inside your "BTD6 Mod Sources" folder (Documents\BTD6 Mod Sources\HebrewKids),
+      next to the btd6.targets file that BTD Mod Helper generates on game start, then run `dotnet build`.
+      The built HebrewKids.dll is copied into <BloonsTD6>\Mods automatically.
+    -->
+    <PropertyGroup>
+        <TargetFramework>net6.0</TargetFramework>
+        <RootNamespace>HebrewKids</RootNamespace>
+        <AssemblyName>HebrewKids</AssemblyName>
+        <LangVersion>latest</LangVersion>
+        <Nullable>disable</Nullable>
+        <ImplicitUsings>disable</ImplicitUsings>
+        <Optimize>true</Optimize>
+        <DebugType>embedded</DebugType>
+        <!-- we embed our own resources explicitly -->
+        <AutoEmbed>false</AutoEmbed>
+        <ModHelperSourceGenerators>false</ModHelperSourceGenerators>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <Compile Remove="stubs\**" />
+        <EmbeddedResource Include="Resources\hebrew_font.json" LogicalName="HebrewKids.hebrew_font.json" />
+        <EmbeddedResource Include="Resources\hebrew_atlas.bytes" LogicalName="HebrewKids.hebrew_atlas.bytes" />
+        <EmbeddedResource Include="Resources\translations.json" LogicalName="HebrewKids.translations.json" />
+        <EmbeddedResource Include="ModHelperData.json" />
+    </ItemGroup>
+
+    <Import Project="..\btd6.targets" Condition="Exists('..\btd6.targets') And '$(UseStubs)' != 'true'" />
+
+    <!-- Offline compile check against API stubs (no game needed): dotnet build -p:UseStubs=true -->
+    <ItemGroup Condition="'$(UseStubs)' == 'true'">
+        <ProjectReference Include="stubs\Stubs.csproj" />
+    </ItemGroup>
+</Project>

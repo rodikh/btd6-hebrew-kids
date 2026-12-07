@@ -1,0 +1,23 @@
+# local build / tooling
+bin/
+obj/
+build/
+downloads/
+scratch/
+tools/.venv/
+tools/**/out/
+__pycache__/
+*.pyc
+.DS_Store
+# CI scratch
+/BloonsTD6/
+/btd6.targets
+# game data (downloaded on demand, not redistributed)
+research/english_loc/
+research/towerjson/
+research/batches/
+research/gamedata_files.txt
+research/scope_*.json
+research/review_sample.json
+research/consistency_issues.json
+research_font_sheet.png

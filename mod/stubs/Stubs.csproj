@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Minimal API stubs mirroring the Il2Cpp/MelonLoader/ModHelper surface the mod uses.
+       Only for an offline compile check: dotnet build ../HebrewKids.csproj -p:UseStubs=true -->
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <AssemblyName>Stubs</AssemblyName>
+    <NoWarn>CS0626;CS0649;CS0169;CS0414;CS8618;CS0660;CS0661</NoWarn>
+  </PropertyGroup>
+</Project>
