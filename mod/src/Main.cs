@@ -5,7 +5,7 @@ using HebrewKids;
 using Il2CppNinjaKiwi.Localization;
 using MelonLoader;
 
-[assembly: MelonInfo(typeof(HebrewKidsMod), "Hebrew for Kids", "0.1.0", "rodikh")]
+[assembly: MelonInfo(typeof(HebrewKidsMod), "Hebrew for Kids", "0.1.1", "rodikh")]
 [assembly: MelonGame("Ninja Kiwi", "BloonsTD6")]
 
 namespace HebrewKids;
@@ -51,18 +51,32 @@ public class HebrewKidsMod : BloonsTD6Mod
         description = "Writes English text that appears on screen and has no translation to the MelonLoader log."
     };
 
+    public static readonly ModSettingBool ExtraTextHooks = new(false)
+    {
+        displayName = "Extra text hooks (experimental)",
+        description = "Also hook TMP_Text.SetText and SetTextInternal, for Hebrew text shown backwards. " +
+                      "Version 0.1.0 crashed with these on; only turn this on for testing.",
+        requiresRestart = true
+    };
+
     internal static MelonLogger.Instance Log;
     private static bool languageHookAdded;
+
+    internal static void Msg(string s) { if (Log != null) Log.Msg(s); else MelonLogger.Msg("[Hebrew for Kids] " + s); }
+    internal static void Error(string s) { if (Log != null) Log.Error(s); else MelonLogger.Error("[Hebrew for Kids] " + s); }
 
     public override void OnApplicationStart()
     {
         Log = LoggerInstance;
         TextPatches.Active = Enabled;
+        Msg($"starting (enabled={(bool)Enabled}, extra text hooks={(bool)ExtraTextHooks})");
+        if (Enabled) TextPatches.Apply(HarmonyInstance, ExtraTextHooks);
     }
 
     public override void OnTitleScreen()
     {
         if (!Enabled) return;
+        Msg("title screen reached: building Hebrew font");
         try
         {
             HebrewFont.Install((float)(double)HebrewScale);
@@ -72,6 +86,7 @@ public class HebrewKidsMod : BloonsTD6Mod
             Log.Error("Failed to build the Hebrew font: " + e);
         }
 
+        Msg("applying translations");
         try
         {
             Translations.Apply();
@@ -96,6 +111,7 @@ public class HebrewKidsMod : BloonsTD6Mod
     {
         if (!Enabled) return;
         // Fonts for some screens are loaded lazily; make sure they all get the Hebrew fallback.
-        HebrewFont.AttachToAllFonts();
+        try { HebrewFont.AttachToAllFonts(); }
+        catch (Exception e) { Log.Error("Failed to attach the Hebrew font: " + e); }
     }
 }

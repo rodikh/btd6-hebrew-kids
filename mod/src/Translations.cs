@@ -16,7 +16,7 @@ public static class Translations
         using var s = typeof(Translations).Assembly.GetManifestResourceStream("HebrewKids.translations.json");
         if (s == null)
         {
-            HebrewKidsMod.Log.Error("embedded translations.json missing");
+            HebrewKidsMod.Error("embedded translations.json missing");
             return new Dictionary<string, string>();
         }
         return JsonSerializer.Deserialize<Dictionary<string, string>>(s) ?? new Dictionary<string, string>();
@@ -36,7 +36,8 @@ public static class Translations
             if (fallback != null && (active == null || fallback.Pointer != active.Pointer)) fallback[key] = value;
             count++;
         }
-        HebrewKidsMod.Log.Msg($"Applied {count} Hebrew strings (language: {lm.ActiveLanguage})");
+        HebrewKidsMod.Msg($"Applied {count} Hebrew strings (language: {lm.ActiveLanguage})");
+        HebrewKidsMod.Msg("refreshing on-screen text");
         lm.UpdateAllTextObjectsForLanguageAsync();
     }
 }
