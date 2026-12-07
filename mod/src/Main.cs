@@ -5,7 +5,7 @@ using HebrewKids;
 using Il2CppNinjaKiwi.Localization;
 using MelonLoader;
 
-[assembly: MelonInfo(typeof(HebrewKidsMod), "Hebrew for Kids", "0.1.1", "rodikh")]
+[assembly: MelonInfo(typeof(HebrewKidsMod), "Hebrew for Kids", "0.1.2", "rodikh")]
 [assembly: MelonGame("Ninja Kiwi", "BloonsTD6")]
 
 namespace HebrewKids;

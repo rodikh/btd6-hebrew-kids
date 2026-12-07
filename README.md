@@ -91,7 +91,7 @@ To translate more of the game:
 3. Look up the keys for the logged strings in the English table.
 
 ## Status
-v0.1.1 compiles against the real BTD6 v58.1 reference assemblies. v0.1.0 crashed while the game was loading because it hooked two `SetText` overloads that share one native function; 0.1.1 turns the extra text hooks off by default and logs each startup step. Already tested offline:
+v0.1.2 loads in the game on Windows with MelonLoader 0.7.3: the font builds and all translations apply. The on-screen layout hasn't been reviewed yet. v0.1.0 crashed while the game was loading because it hooked two `SetText` overloads that share one native function; since 0.1.1 the extra text hooks are off by default and each startup step is logged. Already tested offline:
 - the font atlas and nikud rendering, using a simulated TMP layout
 - the RTL logic in both implementations
 - the translations, with the validator plus a proofreading sample: 5 errors in 250 strings, all fixed
