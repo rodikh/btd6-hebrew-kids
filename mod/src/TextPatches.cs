@@ -28,10 +28,12 @@ public static class TextPatches
     {
         var setter = AccessTools.PropertySetter(typeof(TMP_Text), nameof(TMP_Text.text));
         if (setter != null) yield return setter;
-        var one = AccessTools.Method(typeof(TMP_Text), nameof(TMP_Text.SetText), new[] { typeof(string) });
-        if (one != null) yield return one;
-        var two = AccessTools.Method(typeof(TMP_Text), nameof(TMP_Text.SetText), new[] { typeof(string), typeof(bool) });
-        if (two != null) yield return two;
+        // Patch only ONE of the SetText overloads: in the game build, SetText(string) and
+        // SetText(string, bool) are compiled to the same native function. Hooking both detours it
+        // twice, the "original" call re-enters the patch, and the game dies with a stack overflow.
+        var setText = AccessTools.Method(typeof(TMP_Text), nameof(TMP_Text.SetText), new[] { typeof(string), typeof(bool) })
+                      ?? AccessTools.Method(typeof(TMP_Text), nameof(TMP_Text.SetText), new[] { typeof(string) });
+        if (setText != null) yield return setText;
         // Unity 6 TMP routes text through an internal method as well; patching it too is harmless
         // (HebrewText.Prepare is idempotent) and catches callers that bypass the public entry points.
         var internalSet = AccessTools.Method(typeof(TMP_Text), "SetTextInternal", new[] { typeof(string) });
