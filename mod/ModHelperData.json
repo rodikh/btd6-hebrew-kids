@@ -1,7 +1,7 @@
 {
   "Name": "Hebrew for Kids",
   "Description": "Hebrew translation with full nikud, simplified for young readers. Right-to-left text and a Hebrew font with correctly placed nikud.",
-  "Version": "0.1.0",
+  "Version": "0.1.1",
   "WorksOnVersion": "58.1",
   "Author": "rodikh",
   "RepoOwner": "rodikh",

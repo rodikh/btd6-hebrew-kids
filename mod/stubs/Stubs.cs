@@ -76,10 +76,10 @@ namespace Il2CppNinjaKiwi.Localization {
 namespace MelonLoader {
   [AttributeUsage(AttributeTargets.Assembly)] public class MelonInfoAttribute : Attribute { public MelonInfoAttribute(System.Type t, string n, string v, string a) {} }
   [AttributeUsage(AttributeTargets.Assembly)] public class MelonGameAttribute : Attribute { public MelonGameAttribute(string d, string g) {} }
-  public class MelonLogger { public class Instance { public void Msg(string s) {} public void Warning(string s) {} public void Error(string s) {} } }
+  public class MelonLogger { public static void Msg(string s) {} public static void Error(string s) {} public class Instance { public void Msg(string s) {} public void Warning(string s) {} public void Error(string s) {} } }
 }
 namespace BTD_Mod_Helper {
-  public abstract class BloonsTD6Mod { protected MelonLoader.MelonLogger.Instance LoggerInstance => null;
+  public abstract class BloonsTD6Mod { protected MelonLoader.MelonLogger.Instance LoggerInstance => null; protected HarmonyLib.Harmony HarmonyInstance => null;
     public virtual void OnApplicationStart() {} public virtual void OnTitleScreen() {} public virtual void OnMainMenu() {} }
 }
 namespace BTD_Mod_Helper.Api.ModOptions {
@@ -93,5 +93,7 @@ namespace HarmonyLib {
   [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, AllowMultiple = true)]
   public class HarmonyPatch : Attribute { public HarmonyPatch() {} public HarmonyPatch(System.Type t, string m, MethodType mt) {} public HarmonyPatch(System.Type t, string m, params System.Type[] a) {} }
   public class HarmonyPrefix : Attribute {}
+  public class HarmonyMethod { public HarmonyMethod(System.Type t, string name, System.Type[] a = null) {} }
+  public class Harmony { public System.Reflection.MethodInfo Patch(System.Reflection.MethodBase original, HarmonyMethod prefix = null, HarmonyMethod postfix = null) => null; }
   public static class AccessTools { public static System.Reflection.MethodInfo PropertySetter(System.Type t, string n) => null; public static System.Reflection.MethodInfo Method(System.Type t, string n, System.Type[] a = null) => null; }
 }

@@ -36,7 +36,7 @@ public static class HebrewFont
         if (Font == null)
         {
             Font = Build(scale);
-            HebrewKidsMod.Log.Msg($"Hebrew font ready: {Font.m_CharacterTable.Count} glyphs");
+            HebrewKidsMod.Msg($"Hebrew font ready: {Font.m_CharacterTable.Count} glyphs");
         }
         AttachToAllFonts();
     }
@@ -50,6 +50,7 @@ public static class HebrewFont
         var height = root.GetProperty("atlasHeight").GetInt32();
         var padding = root.GetProperty("padding").GetInt32();
         var face = root.GetProperty("face");
+        Step($"metadata read: atlas {width}x{height}, padding {padding}");
 
         // --- atlas texture (Alpha8, rows already bottom-up) ---------------------------------
         byte[] raw;
@@ -62,6 +63,7 @@ public static class HebrewFont
         if (raw.Length != width * height)
             throw new InvalidDataException($"atlas size {raw.Length} != {width}x{height}");
 
+        Step("creating atlas texture");
         var tex = new Texture2D(width, height, TextureFormat.Alpha8, false, true)
         {
             name = "BTD6 Hebrew Nikud Atlas",
@@ -71,10 +73,12 @@ public static class HebrewFont
         };
         tex.LoadRawTextureData((Il2CppStructArray<byte>)raw);
         tex.Apply(false, true);
+        Step("atlas texture uploaded");
 
         // --- the font asset ------------------------------------------------------------------
         var template = FindTemplateFont()
                        ?? throw new InvalidOperationException("no TMP font found to use as a template");
+        Step($"template font: {template.name}; creating font asset");
         var font = ScriptableObject.CreateInstance(Il2CppType.Of<TMP_FontAsset>()).Cast<TMP_FontAsset>();
         font.name = "BTD6 Hebrew Nikud SDF";
         font.hideFlags = HideFlags.DontUnloadUnusedAsset;
@@ -101,6 +105,7 @@ public static class HebrewFont
             Set(fi, field, face.GetProperty(json).GetDouble());
         Set(fi, "m_Baseline", 0.0);
         Set(font, "m_FaceInfo", fi);
+        Step("face info set");
 
         font.m_AtlasPopulationMode = AtlasPopulationMode.Static;
         Set(font, "m_AtlasRenderMode", Get(template, "m_AtlasRenderMode")); // SDF like the game fonts
@@ -124,6 +129,7 @@ public static class HebrewFont
         var rectType = glyphType.GetProperty("m_GlyphRect", Inst)?.PropertyType
                        ?? throw new MissingMemberException("Glyph.m_GlyphRect");
 
+        Step($"building glyph table ({glyphType.FullName})");
         var chars = new Il2CppSystem.Collections.Generic.List<TMP_Character>();
         foreach (var g in root.GetProperty("glyphs").EnumerateArray())
         {
@@ -161,6 +167,7 @@ public static class HebrewFont
         }
         glyphTableProp.SetValue(font, glyphs);
         font.m_CharacterTable = chars;
+        Step($"glyph table built: {chars.Count} characters");
 
         // --- material: copy the game font's material so outlines / shaders match --------------
         var mat = template.material != null
@@ -173,11 +180,15 @@ public static class HebrewFont
         mat.SetFloat("_TextureHeight", height);
         mat.SetFloat("_GradientScale", padding + 1);
         font.material = mat;
+        Step("material set; reading font asset definition");
 
         font.ReadFontAssetDefinition();
+        Step("font asset definition read");
         UnityEngine.Object.DontDestroyOnLoad(font);
         return font;
     }
+
+    private static void Step(string s) => HebrewKidsMod.Msg("font: " + s);
 
     private static double D(JsonElement e, string name) => e.GetProperty(name).GetDouble();
 
@@ -253,6 +264,7 @@ public static class HebrewFont
                 fa.fallbackFontAssetTable = list;
             }
             if (Contains(list, Font)) continue;
+            Step($"attaching to {fa.name}");
             // insert first so Hebrew never resolves to some other fallback with partial coverage
             list.Insert(0, Font);
             added++;
@@ -269,10 +281,10 @@ public static class HebrewFont
         }
         catch (Exception e)
         {
-            HebrewKidsMod.Log.Warning("Could not add global TMP fallback: " + e.Message);
+            HebrewKidsMod.Error("Could not add global TMP fallback: " + e.Message);
         }
 
-        if (added > 0) HebrewKidsMod.Log.Msg($"Hebrew font attached as fallback to {added} font(s)");
+        if (added > 0) HebrewKidsMod.Msg($"Hebrew font attached as fallback to {added} font(s)");
     }
 
     private static bool Contains(Il2CppSystem.Collections.Generic.List<TMP_FontAsset> list, TMP_FontAsset font)

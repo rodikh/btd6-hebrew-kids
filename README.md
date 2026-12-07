@@ -4,7 +4,7 @@ A [Bloons TD6](https://store.steampowered.com/app/960090/Bloons_TD_6/) mod that 
 
 ![preview](preview_sample.png)
 
-## What's translated (v0.1.0)
+## What's translated
 | Area | Strings |
 |---|---|
 | All 25 monkeys: names, descriptions, every upgrade (name + description), paragons | 855 |
@@ -43,9 +43,11 @@ Open Mods, then Hebrew for Kids, then the settings button:
 - **Hebrew letter size:** default 1.1 (needs a restart).
 - **Right-align Hebrew text:** left-aligned boxes become right-aligned while they show Hebrew.
 - **Log untranslated text (debug):** writes the English strings you see on screen to `MelonLoader\Latest.log`, so you can choose what to translate next.
+- **Extra text hooks (experimental):** off by default, and needs a restart. Turn it on only if some Hebrew text shows backwards. Version 0.1.0 always had these hooks on, and it crashed while the game was loading.
 
 ### Troubleshooting
-- **Is the mod loaded?** Open `<BloonsTD6>\MelonLoader\Latest.log` and look for lines from `Hebrew for Kids`. You should see `Hebrew font ready`, `Hebrew font attached as fallback…` and `Applied … Hebrew strings`.
+- **Is the mod loaded?** Open `<BloonsTD6>\MelonLoader\Latest.log` and look for lines from `Hebrew for Kids`. They should include `patched TMP_Text.text setter`, `Hebrew font ready`, `Hebrew font attached as fallback…` and `Applied … Hebrew strings`.
+- **The game crashes:** the mod logs each startup step, so the last `Hebrew for Kids` line in `Latest.log` shows how far it got. Please open an issue and attach the log.
 - **Hebrew letters show as boxes or don't appear:** the font failed to build. The log will contain `Failed to build the Hebrew font`; please open an issue and attach the log.
 - **Text is still in English:** make sure the game language is English and that only one copy of `HebrewKids.dll` is in `Mods`.
 - **The game updated and the mod stopped working:** update MelonLoader and Mod Helper first, then check here for a new release.
@@ -65,7 +67,7 @@ CI does the same without the game: `.github/workflows/build.yml` builds against 
   - `tools/build_font.py` uses HarfBuzz to shape every letter-and-nikud combination found in the translations, and bakes each one into a single SDF glyph in a Private Use Area codepoint.
   - At runtime the mod builds a `TMP_FontAsset` from that atlas and adds it as a fallback to every game font.
   - Nikud placement comes from the font designer's own anchors, so it's correct whatever TMP version the game uses.
-- **Right-to-left.** A Harmony prefix on `TMP_Text.text` and `SetText` catches any string that contains Hebrew.
+- **Right-to-left.** A Harmony prefix on the `TMP_Text.text` setter catches any string that contains Hebrew.
   - It turns on TMP's `isRightToLeftText`, which lays out right to left and wraps lines correctly.
   - It also reverses digit and Latin runs and mirrors brackets, which TMP doesn't do itself.
   - The logic is in `mod/src/HebrewText.cs`. `tools/rtl.py` is the reference implementation, and `tools/test_rtl_parity.py` checks the two agree.
@@ -89,7 +91,7 @@ To translate more of the game:
 3. Look up the keys for the logged strings in the English table.
 
 ## Status
-v0.1.0 compiles against the real BTD6 v58.1 reference assemblies, but hasn't been tried in the game yet. Already tested offline:
+v0.1.1 compiles against the real BTD6 v58.1 reference assemblies. v0.1.0 crashed while the game was loading, most likely in its extra text hooks; 0.1.1 turns those off by default and logs each startup step. Already tested offline:
 - the font atlas and nikud rendering, using a simulated TMP layout
 - the RTL logic in both implementations
 - the translations, with the validator plus a proofreading sample: 5 errors in 250 strings, all fixed
